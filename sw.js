@@ -12,7 +12,8 @@ self.addEventListener("fetch", e => {
     return;
   }
   const key = r.mode === "navigate" ? "./" : r;
-  e.respondWith(fetch(r).then(x => {
+  // "no-cache": gli aggiornamenti arrivano subito, senza aspettare la cache del browser.
+  e.respondWith(fetch(r.mode === "navigate" ? r.url : r, { cache: "no-cache" }).then(x => {
     if (x.ok) { const y = x.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, y))); }
     return x;
   }).catch(async () => (await (await caches.open(CACHE)).match(key)) || Response.error()));
