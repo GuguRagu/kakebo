@@ -1,8 +1,8 @@
 // Kakebo si apre sempre dalla copia salvata, quindi subito e anche con segnale scarso. I dati delle spese non passano da qui.
 // A ogni pubblicazione va cambiata VERSIONE: i file nuovi vengono scaricati tutti insieme, mai mescolati con i vecchi.
-const VERSIONE = "2026-12-30-1";
+const VERSIONE = "2026-12-30-2";
 const CACHE = "kakebo-app-" + VERSIONE, LETTORE = "kakebo-lettore-1";
-const FILES = ["./", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./ocr/scontrino.js", "./ocr/categorie.js", "./banca.js", "./alimenti.js", "./conti.js", "./copia.js", "./font/zen-400.woff2", "./font/zen-500.woff2", "./font/zen-700.woff2", "./font/zen-900.woff2"];
+const FILES = ["./", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./ocr/scontrino.js", "./ocr/categorie.js", "./banca.js", "./alimenti.js", "./conti.js", "./copia.js", "./font/zen-400.woff2", "./font/zen-500.woff2", "./font/zen-700.woff2", "./font/zen-900.woff2", "./edo.css", "./edo.js", "./font/shippori-800.woff2"];
 const pesante = u => /\/ocr\/.*(tesseract|worker|traineddata)/.test(u);
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil((async () => {

@@ -23,7 +23,7 @@ label{display:block;font-size:14px;font-weight:500}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .mute{color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><link rel="stylesheet" href="edo.css"><script>try{if(localStorage.getItem('kakebo-stile')==='edo'){document.documentElement.dataset.stile='edo';document.querySelector('meta[name=theme-color]').content='#1f456c'}}catch{}</script></head><body>
 <style>
 header{background:var(--field);color:#fff;padding-top:14px}
 .top{display:flex;align-items:center;gap:4px}.top h1{font-size:18px;font-weight:700;margin-right:auto}
@@ -127,6 +127,7 @@ input.sel{width:24px;height:24px;min-height:24px;accent-color:var(--field);flex:
 <div><h2 style="margin-bottom:8px">Il conto del mese</h2><div id="sum"></div></div>
 <form id="fr"><h2>La riflessione</h2><label>Quali spese rifaresti e quali no?<textarea id="r1" rows="3" maxlength="1500"></textarea></label><label>Cosa cambi il mese prossimo?<textarea id="r2" rows="3" maxlength="1500"></textarea></label><button class="go" id="close">Chiudi il mese</button></form>
 <div class="wide"><h2 style="margin-bottom:8px">Mesi chiusi</h2><div id="hist"></div></div>
+<div class="wide note"><h2 style="font-size:19px">Aspetto</h2><p>Classico, o Edo: illustrato come una stampa giapponese, con una gatta che reagisce al tuo budget.</p><div class="btns" role="group" aria-label="Aspetto"><button type="button" data-stile="classico">Classico</button><button type="button" data-stile="edo">Edo</button></div></div>
 <div class="wide note"><h2 style="font-size:19px">Copia di sicurezza</h2><p>I dati stanno solo su questo telefono. Salva una copia ogni settimana, per esempio su iCloud Drive.</p><div class="cat"><button type="button" id="bk" class="go">Salva una copia</button><button type="button" id="rs">Ripristina da una copia</button></div><input type="file" id="rf" accept=".json,application/json" aria-label="File della copia" hidden></div>
 </section></main>
 <div id="barra" hidden><div class="w"><div class="cat" style="align-items:center"><b id="selt"></b><div class="btns"><button type="button" id="selall">Tutte</button><button type="button" id="selx">Fine</button></div></div><div class="two"><select id="sela" aria-label="Azione"><option value="lav">Segna come lavoro</option><option value="ric">Segna come rimborsate</option><option value="per">Segna come personali</option><option value="fis">Già nelle spese fisse</option><option value="n">Sposta in Necessità</option><option value="o">Sposta in Optional</option><option value="c">Sposta in Cultura</option><option value="e">Sposta in Extra</option><option value="del">Elimina</option></select><button type="button" class="go" id="selok">Applica</button></div></div></div>
@@ -137,6 +138,7 @@ input.sel{width:24px;height:24px;min-height:24px;accent-color:var(--field);flex:
 <script src="alimenti.js"></script>
 <script src="conti.js"></script>
 <script src="copia.js"></script>
+<script src="edo.js"></script>
 <script>
 // Archivio locale: tutto resta in questo browser.
 {
@@ -182,7 +184,9 @@ const mie=()=>sp.filter(conta),conta=s=>!s.rimb&&!s.fissa,valida=s=>Number.isFin
 const giorni=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5),gm=d=>d.slice(8)+'/'+d.slice(5,7);
 const pagate=m=>tutte.filter(s=>s.fissa&&!s.rimb&&s.m===m).reduce((a,s)=>a+s.a,0),fisseV=(d,m=M)=>Math.max(sumF(d),pagate(m));
 const risultato=m=>{const d=mesi[m]||{};return(d.entrate||0)-fisseV(d,m)-tutte.filter(s=>s.m===m&&conta(s)).reduce((a,s)=>a+s.a,0)};
+let umore='calma';
 function hero(){
+ umore='calma';
  const sp=mie(),d=doc(),f=fisseV(d),spent=sp.reduce((a,s)=>a+s.a,0),B=(d.entrate||0)-f-(d.obiettivo||0),T=today(),now=T.slice(0,7),n=last(M),by=Array(n+1).fill(0);
  sp.forEach(s=>by[+s.d.slice(8)]+=s.a);
  $('month').textContent=name(M);$('stamp').textContent=+M.slice(5)+'月';
@@ -192,11 +196,11 @@ function hero(){
  else if(M===now){
   const t=+T.slice(8),dow=(new Date().getDay()+6)%7,a=Math.max(1,t-dow),z=Math.min(n,t-dow+6);
   let before=0,week=0;by.forEach((v,i)=>{if(i&&i<a)before+=v;else if(i>=a&&i<=z)week+=v});
-  const W=Math.round((B-before)/(n-a+1)*(z-a+1)),left=W-week;
+  const W=Math.round((B-before)/(n-a+1)*(z-a+1)),left=W-week;umore=left<0||B-spent<0?'panico':left<W*.25?'ansia':'calma';
   $('lead').textContent=left<0?'Questa settimana hai sforato di':'Questa settimana puoi ancora spendere';$('big').textContent=eur(Math.abs(left));
   $('sub').textContent=B-spent<0?`Hai superato il budget del mese di ${eur(spent-B)}: stai intaccando il risparmio.`:`Fino a fine mese restano ${eur(B-spent)}, circa ${eur(Math.floor((B-spent)/(n-t+1)))} al giorno.`}
- else if(M>now){$('lead').textContent='Da spendere in '+name(M);$('big').textContent=eur(B-spent);$('sub').textContent=B<0?'Spese fisse e obiettivo superano le entrate: rivedi il piano.':`Circa ${eur(Math.floor((B-spent)/n*7))} a settimana, con ${eur(d.obiettivo)} già da parte.`}
- else{const s=d.entrate-f-spent;$('lead').textContent=s<0?'Hai speso più delle entrate':'Hai risparmiato';$('big').textContent=eur(Math.abs(s));$('sub').textContent=d.obiettivo?`Il tuo obiettivo era ${eur(d.obiettivo)}.`:''}
+ else if(M>now){if(B<0)umore='panico';$('lead').textContent='Da spendere in '+name(M);$('big').textContent=eur(B-spent);$('sub').textContent=B<0?'Spese fisse e obiettivo superano le entrate: rivedi il piano.':`Circa ${eur(Math.floor((B-spent)/n*7))} a settimana, con ${eur(d.obiettivo)} già da parte.`}
+ else{const s=d.entrate-f-spent;umore=s<0?'panico':s<(d.obiettivo||0)?'ansia':'felice';$('lead').textContent=s<0?'Hai speso più delle entrate':'Hai risparmiato';$('big').textContent=eur(Math.abs(s));$('sub').textContent=d.obiettivo?`Il tuo obiettivo era ${eur(d.obiettivo)}.`:''}
 }
 function hint(){
  const T=today(),now=T.slice(0,7),nx=shift(now,1),d=doc();let t='',b='',f;
@@ -345,7 +349,20 @@ function alimentazione(){
 }
 $('ob').onchange=()=>run(base.regole.doc('obiettivo').set({g:$('ob').value}));
 $('c2').onchange=e=>{const k=e.target.dataset.k;if(k&&e.target.value)run(base.regole.doc('cibo').set({k:{...cibo,[k]:e.target.value}}),'Me lo ricordo')};
-const draw=()=>{scaduto();hero();hint();spese();cassa();rimborsi();avviso();piano();analisi();ricorre();alimentazione();listaS();futuro();prevedi();chiusura()};
+// Testi brevi per l'aspetto Edo: li dice la gatta nel fumetto
+const vista=()=>['spese','lista','analisi','piano','chiusura','banca'].find(v=>!$('v-'+v).hidden)||'spese';
+function racconta(){if(document.documentElement.dataset.stile!=='edo')return;hero();const v=vista(),d=doc(),f=fisseV(d),speso=mie().reduce((a,s)=>a+s.a,0),B=(d.entrate||0)-f-(d.obiettivo||0),now=today().slice(0,7);let t=[$('lead').textContent,$('big').textContent,$('sub').textContent];
+ if(v==='banca')t=['Porta qui i conti della','Banca','Li metto in ordine io.'];
+ else if(base&&mesiOk){
+  if(v==='spese'&&planned(d)&&M===now)t[2]=B-speso<0?`Il mese è sotto di ${eur(speso-B)}.`:`Fino a fine mese restano ${eur(B-speso)}.`;
+  else if(v==='spese'&&!planned(d))t[2]='Dimmi le tue entrate nel Piano.';
+  else if(v==='lista'){const r=lista.filter(x=>!x.ok).length,tot=$('l1').querySelector('p b');t=lista.length?(r?['Ti serviranno circa',tot?tot.textContent:eur(0),r===1?'Manca una cosa.':`Mancano ${r} cose.`]:['Hai preso tutto','Bravo!','La spesa è fatta.']):['La lista è','Vuota','Che cosa compriamo?']}
+  else if(v==='analisi'){const o={};for(const s of mie()){const k=s.neg||Banca.chiave(s.n);if(k){const x=o[k]||={n:s.n,v:0,q:0};x.v+=s.a;x.q++}}const x=Object.values(o).sort((a,b)=>b.v-a.v)[0];t=x&&x.v>0?['Dove spendi di più',eur(x.v),`${x.n.slice(0,26)}, ${x.q===1?'1 volta':x.q+' volte'}.`]:['Questo mese','Silenzio','Ancora nessuna spesa da osservare.']}
+  else if(v==='piano'){const m=(fondo.t||0)-(fondo.h||0);t=planned(d)?['Metti da parte',eur(d.obiettivo),fondo.t?(m>0?`Al fondo mancano ${eur(m)}.`:'Il fondo è completo.'):'Appena arriva lo stipendio.']:['Il ponte è da','Costruire','Parti dalle entrate del mese.']}
+  else if(v==='chiusura'){const r=risultato(M);t=planned(d)?[M<now?(r<0?'Hai speso in più':'Hai risparmiato'):r<0?'Per ora sei sotto di':'Finora ti restano',eur(Math.abs(r)),r>=(d.obiettivo||0)?'Sei in linea con l’obiettivo.':`Mancano ${eur((d.obiettivo||0)-r)} all’obiettivo.`]:['Speso finora',eur(speso),'Senza piano non posso chiudere.']}}
+ dispatchEvent(new CustomEvent('kakebo-vista',{detail:{vista:v,umore,mese:+M.slice(5),t}}))}
+document.querySelectorAll('button[data-stile]').forEach(b=>{const ora=document.documentElement.dataset.stile||'classico';b.setAttribute('aria-pressed',b.dataset.stile===ora);if(b.dataset.stile===ora)b.classList.add('go');b.onclick=()=>{if(b.dataset.stile===ora)return;try{localStorage.setItem('kakebo-stile',b.dataset.stile)}catch{toast('Non riesco a salvare la scelta');return}location.hash='spese';location.reload()}});
+const draw=()=>{scaduto();hero();hint();spese();cassa();rimborsi();avviso();piano();analisi();ricorre();alimentazione();listaS();futuro();prevedi();chiusura();racconta()};
 
 function listen(){
  un&&un();sp=[];spOk=false;if(!base)return;const m=M;
@@ -457,7 +474,7 @@ $('rf').onchange=async()=>{const f=$('rf').files[0];if(!f)return;let c=null;try{
  if((rotto||Object.keys(old).length||c.saltate)&&!confirm(`La copia contiene ${c.spese===1?'1 spesa':c.spese+' spese'}.${salto} ${rotto?'Sostituire l’archivio illeggibile?':'Sostituire i dati attuali?'}`))return;
  try{dirty.clear();archivio.replace(c.dati)}catch{toast('Ripristino non riuscito. I tuoi dati non sono cambiati.');return}
  if(!base){location.reload();return}toast('Dati ripristinati','Annulla',()=>archivio.replace(old))};
-const V=['spese','lista','analisi','piano','chiusura','banca'],route=()=>{if(location.hash==='#banca'&&!$('bdal').value)$('bdal').value=dalDi();const h=V.includes(location.hash.slice(1))?location.hash.slice(1):'spese';V.forEach(v=>$('v-'+v).hidden=v!==h);if(h!=='spese'&&sele)modo(false);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(h==='banca'?'spese':h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+const V=['spese','lista','analisi','piano','chiusura','banca'],route=()=>{if(location.hash==='#banca'&&!$('bdal').value)$('bdal').value=dalDi();const h=V.includes(location.hash.slice(1))?location.hash.slice(1):'spese';V.forEach(v=>$('v-'+v).hidden=v!==h);if(h!=='spese'&&sele)modo(false);racconta();document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(h==='banca'?'spese':h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
 let oggi=today();const risveglio=()=>{if(document.hidden||today()===oggi)return;const era=oggi.slice(0,7);oggi=today();if(M===era&&M!==oggi.slice(0,7)&&!dirty.size)go(oggi.slice(0,7));else draw()};
 document.addEventListener('visibilitychange',risveglio);setInterval(risveglio,60000);
 addEventListener('kakebo-nuova',()=>toast('Nuova versione pronta','Aggiorna',()=>location.reload()));
