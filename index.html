@@ -52,6 +52,8 @@ fieldset input{position:absolute;inset:0;opacity:0;min-height:0;height:100%}
 fieldset label:has(:checked){background:var(--field);border-color:var(--field);color:#fff}fieldset label:has(:checked) small{color:#dfe4ff}
 fieldset label:has(:focus-visible){outline:3px solid var(--red)}
 .row{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.row>span:first-child{flex:1;overflow-wrap:anywhere}
+#artl div{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:6px;margin-top:6px}#artl input:nth-child(2){text-align:right}#artl button{padding:0}
+details{border-bottom:1px solid var(--line);padding:0 0 8px}summary{min-height:36px;display:flex;align-items:center;cursor:pointer;color:var(--mute);font-size:14px;text-decoration:underline}details p{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0}details span:first-child{overflow-wrap:anywhere}.row:has(+details){border:0}
 .row small{display:block;color:var(--mute);font-size:13px}.row b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .row button{padding:6px 10px;font-size:14px}
 .bar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:light-dark(#263a8f,#8fa0ff)}.bar.hot i{background:var(--red)}
@@ -65,7 +67,7 @@ fieldset label:has(:focus-visible){outline:3px solid var(--red)}
 <section id="v-spese" class="split">
 <div class="note wide" id="hint" hidden><p id="hintt"></p><button id="hintb" class="go"></button></div>
 <form id="fs"><h2 id="fst">Annota una spesa</h2><input type="hidden" id="eid">
-<div id="scan"><label id="pick"><span id="pickt">Fotografa uno scontrino</span><input type="file" id="foto" accept="image/*"></label><p class="mute" style="margin-top:6px">Legge importo, data e negozio. Controlla sempre prima di salvare. La foto resta sul telefono e non viene conservata.</p></div>
+<div id="scan"><label id="pick"><span id="pickt">Fotografa uno scontrino</span><input type="file" id="foto" accept="image/*"></label><p class="mute" style="margin-top:6px">Legge importo, data, negozio e articoli. Controlla sempre prima di salvare. La foto resta sul telefono e non viene conservata.</p></div>
 <label>Importo in euro<input id="amt" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
 <fieldset id="cats"><legend class="mute" style="padding:0 0 6px">Che spesa è?</legend>
 <label><input type="radio" name="c" id="c-n" value="n" checked>Necessità<small>spesa, farmacia, benzina</small></label>
@@ -73,6 +75,7 @@ fieldset label:has(:focus-visible){outline:3px solid var(--red)}
 <label><input type="radio" name="c" id="c-c" value="c">Cultura<small>libri, corsi, mostre</small></label>
 <label><input type="radio" name="c" id="c-e" value="e">Extra<small>regali, riparazioni, imprevisti</small></label></fieldset>
 <div class="two"><label>Nota<input id="txt" maxlength="80" autocomplete="off" placeholder="facoltativa"></label><label>Data (vuota = oggi)<input id="day" type="date"></label></div>
+<div id="artb" hidden><div class="cat" style="align-items:center"><b>Articoli</b><button type="button" id="artx">Togli tutti</button></div><p id="arts" class="mute" role="status"></p><div id="artl"></div><button type="button" id="arta" style="margin-top:8px">Aggiungi articolo</button></div>
 <div class="two"><button class="go w1" id="save">Salva</button><button type="button" id="cancel" hidden>Annulla modifica</button></div></form>
 <div><h2 style="margin-bottom:14px">Dove vanno i soldi</h2><div class="cats" id="bars"></div></div>
 <div class="wide"><div class="cat" style="align-items:center"><h2>Registro del mese</h2><button id="csv">Copia come CSV</button></div><div id="list"></div></div>
@@ -160,7 +163,7 @@ function spese(){
  $('bars').innerHTML=Object.keys(K).map(k=>{const v=sp.filter(s=>s.c===k).reduce((a,s)=>a+s.a,0),c=T[k]||0,p=c?v/c*100:tot?v/tot*100:0,hot=c&&p>=80;
   return`<div><div class="cat"><b>${K[k]}</b><span class="${hot?'bad':''}">${eur(v)}${c?' su '+eur(c)+(v>c?', tetto superato':hot?', quasi al limite':''):tot?' ('+Math.round(p)+'%)':''}</span></div><div class="bar ${hot?'hot':''}"><i style="width:${Math.min(100,p)}%"></i></div></div>`}).join('');
  const l=[...sp].sort((a,b)=>b.d.localeCompare(a.d)||(b.t||0)-(a.t||0));$('csv').hidden=!l.length;
- $('list').innerHTML=l.length?l.map(s=>`<div class="row"><span>${esc(s.n||K[s.c])}<small>${esc(s.d.slice(8)+'/'+s.d.slice(5,7))}, ${K[s.c]||''}</small></span><b>${eur(s.a)}</b><button data-e="${esc(s.id)}">Modifica</button><button data-x="${esc(s.id)}" aria-label="Elimina">✕</button></div>`).join(''):`<p class="mute" style="padding:12px 0">${spOk?'Nessuna spesa annotata in questo mese.':'Carico le spese…'}</p>`;
+ $('list').innerHTML=l.length?l.map(s=>`<div class="row"><span>${esc(s.n||K[s.c])}<small>${esc(s.d.slice(8)+'/'+s.d.slice(5,7))}, ${K[s.c]||''}</small></span><b>${eur(s.a)}</b><button data-e="${esc(s.id)}">Modifica</button><button data-x="${esc(s.id)}" aria-label="Elimina">✕</button></div>${Array.isArray(s.art)&&s.art.length?`<details data-id="${esc(s.id)}" ${aperti.has(s.id)?'open':''}><summary>${s.art.length===1?'1 articolo':s.art.length+' articoli'}</summary>${s.art.map(x=>`<p><span>${esc(x.n)}</span><span>${eur(x.a)}</span></p>`).join('')}</details>`:''}`).join(''):`<p class="mute" style="padding:12px 0">${spOk?'Nessuna spesa annotata in questo mese.':'Carico le spese…'}</p>`;
 }
 const PF=['inc','goal','t-n','t-o','t-c','t-e'],RF=['r1','r2'],dirty=new Set;
 [...PF,...RF].forEach(i=>$(i).addEventListener('input',()=>dirty.add(i)));
@@ -178,6 +181,7 @@ function chiusura(){
  const h=Object.keys(mesi).filter(m=>mesi[m].chiuso).sort().reverse(),val=m=>mesi[m].chiuso.r||0,mx=Math.max(1,...h.map(m=>Math.abs(val(m))));
  $('hist').innerHTML=h.length?`<p style="margin-bottom:12px">Risparmio totale nei mesi chiusi: <b>${eur(h.reduce((a,m)=>a+val(m),0))}</b></p>`+h.map(m=>`<div style="margin-bottom:12px"><div class="cat"><span>${name(m)}</span><b class="${val(m)<0?'bad':''}">${eur(val(m))}</b></div><div class="bar ${val(m)<0?'hot':''}"><i style="width:${Math.abs(val(m))/mx*100}%"></i></div></div>`).join(''):'<p class="mute">Qui vedrai quanto hai risparmiato, mese dopo mese.</p>';
 }
+const aperti=new Set;
 const draw=()=>{hero();hint();spese();piano();chiusura()};
 
 function listen(){
@@ -190,24 +194,34 @@ $('prev').onclick=()=>go(shift(M,-1));$('next').onclick=()=>go(shift(M,1));
 const fire=i=>$(i).dispatchEvent(new Event('input',{bubbles:true}));
 const edit=()=>{const e=!!$('eid').value;$('fst').textContent=e?'Modifica la spesa':'Annota una spesa';$('cancel').hidden=!e};
 $('eid').addEventListener('input',edit);
-const clear=()=>{['eid','amt','txt','day'].forEach(i=>{$(i).value='';fire(i)})};
+// Articoli dello scontrino in modifica
+const conSegno=t=>{t=t.trim().replace('−','-');const m=/^-|-$/.test(t),v=cents(t.replace(/-/g,''));return m?-v:v},testoP=c=>(c<0?'-':'')+plain(Math.abs(c));
+const righe=()=>[...$('artl').children].map(d=>({n:d.children[0].value.trim(),p:d.children[1].value,el:d}));
+const somma=()=>{const r=righe();$('artb').hidden=!r.length;if(!r.length)return;const v=r.map(x=>conSegno(x.p)),t=v.reduce((a,b)=>a+b,0),a=cents($('amt').value);
+ $('arts').textContent=Number.isNaN(t)?'Un prezzo non è valido.':t===a?`${eur(t)}: la somma torna con il totale.`:`Sommano ${eur(t)}, il totale è ${eur(a)}: controlla le righe.`;$('arts').className=t===a?'mute':'bad'};
+const riga=(x={n:'',a:0})=>{const d=document.createElement('div'),n=document.createElement('input'),p=document.createElement('input'),b=document.createElement('button');n.value=x.n;n.maxLength=60;n.setAttribute('aria-label','Articolo');p.value=x.a?testoP(x.a):'';p.inputMode=x.a<0?'text':'decimal';p.setAttribute('aria-label','Prezzo');b.type='button';b.textContent='✕';b.setAttribute('aria-label','Togli articolo');b.onclick=()=>{d.remove();somma()};d.append(n,p,b);$('artl').append(d);return n};
+const mostra=l=>{$('artl').replaceChildren();(Array.isArray(l)?l:[]).forEach(riga);somma()};
+$('artl').addEventListener('input',somma);$('amt').addEventListener('input',somma);$('artx').onclick=()=>mostra([]);$('arta').onclick=()=>{riga().focus();somma()};
+$('list').addEventListener('toggle',e=>{const i=e.target.dataset?.id;if(i)e.target.open?aperti.add(i):aperti.delete(i)},true);
+const clear=()=>{mostra([]);['eid','amt','txt','day'].forEach(i=>{$(i).value='';fire(i)})};
 $('cancel').onclick=clear;
 let busy=false;
 $('fs').onsubmit=async e=>{e.preventDefault();if(busy||!ready())return;const a=cents($('amt').value);if(!(a>0)){toast('Scrivi un importo valido, per esempio 12,50');$('amt').focus();return}
- const id=$('eid').value,d=$('day').value||today(),old=sp.find(s=>s.id===id),b={a,c:document.querySelector('[name=c]:checked').value,n:$('txt').value.trim(),d,m:d.slice(0,7),t:old?.t||Date.now()};
+ const art=righe().filter(x=>x.n||x.p.trim()).map(x=>({n:x.n||'Articolo',a:conSegno(x.p)}));if(art.some(x=>Number.isNaN(x.a))){toast('Un articolo ha un prezzo non valido');return}
+ const id=$('eid').value,d=$('day').value||today(),old=sp.find(s=>s.id===id),b={a,c:document.querySelector('[name=c]:checked').value,n:$('txt').value.trim(),d,m:d.slice(0,7),t:old?.t||Date.now()};if(art.length)b.art=art;
  busy=true;$('save').disabled=true;const ok=await run((id?base.spese.doc(id):base.spese.doc()).set(b));busy=false;$('save').disabled=false;
  if(ok){clear();toast(b.m===M?'Spesa salvata':'Salvata in '+name(b.m))}};
 $('foto').onchange=async()=>{const f=$('foto').files[0];if(!f||busy)return;
  busy=true;$('foto').disabled=$('save').disabled=true;$('pickt').textContent='Leggo lo scontrino…';const lento=setTimeout(()=>$('pickt').textContent='Ancora un momento: la prima volta scarico il lettore…',5000);
  try{const x=await Scontrino.foto(f,today()),a=x.totale;
-  $('amt').value=plain(a);$('txt').value=x.negozio;$('day').value=x.data;['amt','txt','day'].forEach(fire);if(x.categoria)$('c-'+x.categoria).click();
+  $('amt').value=plain(a);$('txt').value=x.negozio;$('day').value=x.data;['amt','txt','day'].forEach(fire);mostra(x.articoli);if(x.categoria)$('c-'+x.categoria).click();
   toast(!a?'Totale non leggibile: scrivilo a mano o rifai la foto.':!x.sicuro?'Importo incerto: confrontalo con lo scontrino.':!x.data?'Data non leggibile: se non è di oggi, inseriscila.':sp.some(s=>s.a===a&&s.d===x.data&&s.id!==$('eid').value)?'Attenzione: c’è già una spesa uguale in quella data.':'Controlla importo, data e categoria, poi premi Salva')}
  catch{toast(navigator.onLine?'Lettura non riuscita: riprova o scrivi a mano.':'La prima volta serve la connessione per scaricare il lettore.')}
  finally{clearTimeout(lento);busy=false;$('foto').value='';$('foto').disabled=$('save').disabled=false;$('pickt').textContent='Fotografa uno scontrino'}};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=sp.find(x=>x.id===(b.dataset.e||b.dataset.x));if(!s)return;
- if(b.dataset.e){$('eid').value=s.id;$('amt').value=plain(s.a);$('txt').value=s.n||'';$('day').value=s.d;['eid','amt','txt','day'].forEach(fire);$('c-'+s.c).click();$('fs').scrollIntoView({block:'start'});$('amt').focus({preventScroll:true})}
+ if(b.dataset.e){$('eid').value=s.id;$('amt').value=plain(s.a);$('txt').value=s.n||'';$('day').value=s.d;['eid','amt','txt','day'].forEach(fire);mostra(s.art);$('c-'+s.c).click();$('fs').scrollIntoView({block:'start'});$('amt').focus({preventScroll:true})}
  else{const{id,...body}=s;if($('eid').value===id)clear();run(base.spese.doc(id).delete()).then(ok=>ok&&toast('Spesa eliminata','Annulla',()=>run(base.spese.doc(id).set(body),'Ripristinata')))}};
-$('csv').onclick=async()=>{const q=s=>'"'+String(s).replace(/"/g,'""').replace(/^[=+\-@]/,"'$&")+'"',t='Data;Categoria;Nota;Importo\n'+[...sp].sort((a,b)=>a.d.localeCompare(b.d)).map(s=>[s.d,K[s.c],q(s.n||''),plain(s.a)].join(';')).join('\n');try{await navigator.clipboard.writeText(t);toast('Copiato: incollalo in un foglio')}catch{toast('Copia non riuscita su questo dispositivo')}};
+$('csv').onclick=async()=>{const q=s=>'"'+String(s).replace(/"/g,'""').replace(/^[=+\-@]/,"'$&")+'"',t='Data;Categoria;Nota;Importo;Articoli\n'+[...sp].sort((a,b)=>a.d.localeCompare(b.d)).map(s=>[s.d,K[s.c],q(s.n||''),plain(s.a),q((s.art||[]).map(x=>x.n+' '+testoP(x.a)).join(' | '))].join(';')).join('\n');try{await navigator.clipboard.writeText(t);toast('Copiato: incollalo in un foglio')}catch{toast('Copia non riuscita su questo dispositivo')}};
 $('fp').onsubmit=async e=>{e.preventDefault();if(!ready())return;const v=PF.map(i=>cents($(i).value)),bad=v.findIndex(Number.isNaN);if(bad>=0){toast('Questo importo non è valido');$(PF[bad]).focus();return}
  if(await run(saveM({entrate:v[0],obiettivo:v[1],tetti:{n:v[2],o:v[3],c:v[4],e:v[5]}}),'Piano salvato')){PF.forEach(i=>dirty.delete(i));draw()}};
 $('ff').onsubmit=async e=>{e.preventDefault();if(!ready())return;const a=cents($('fa').value),n=$('fn').value.trim();if(!n||!(a>0)){toast('Servono una voce e un importo');return}

@@ -3,6 +3,32 @@ const Scontrino = (() => {
   const num = t => [...t.matchAll(/(?<![\d,.])(\d{1,3}(?:\.\d{3})+|\d{1,5})\s?[,.]\s?(\d{2})(?![\d%])/g)].map(m => +(m[1].replace(/\./g, '') + m[2])).filter(n => n > 0);
   const NEG = ['esselunga','carrefour','conad','coop','lidl','eurospin','gigante','iper','pam','tigros','penny','aldi','unes','superstore','supermercato','alimentari','farmacia','parafarmacia','eni','esso','tamoil','carburante','q8'];
   const CAT = { n: NEG, o: ['ristorante','trattoria','pizzeria','bar','caffe','caffè','mcdonald','burger','popeyes','kebab','gelateria','tabacchi','tabaccheria','sephora','zara','ovs','decathlon'], c: ['libreria','feltrinelli','mondadori','cinema','museo','teatro'], e: ['fioreria','floricoltura','ferramenta','giocattoli'] };
+  // Righe degli articoli: nome, eventuale aliquota IVA, prezzo in fondo. Gli sconti restano come righe negative.
+  function articoli(L, up) {
+    const PREZZO = /(-\s?)?(\d{1,3}(?:\.\d{3})+|\d{1,4})\s?[,.]\s?(\d{2})(\s?-)?(?![\d%])\s*[^\d\s]{0,2}\s*[A-Z*]?$/i, QTA = /^(?:[^\p{L}\d]*|\S\s+)(\d{1,3}(?:[,.]\d{1,3})?)\s*(KG|PZ|N[R.]?)?\s*[X×*]\s*(?:€\s*)?(\d+)\s?[,.]\s?(\d{2})(?!\d)/iu;
+    let fine = up.findIndex(s => /SUB\s?-?TOT|COMPLESSIV|^\W*T[O]?T[AE4]?[LI]E|^\W*TOT\b|IMPORTO PAG/.test(s)); if (fine < 0) return [];
+    const testa = up.slice(0, fine).reduce((k, s, i) => /DESCRIZ|PREZZO|DOCUMENTO|COMMERCIALE|PRESTAZION|P\.?\s?IVA|PARTITA|\bTEL\b/.test(s) ? i : k, -1);
+    const out = []; let sospeso = '', qta = '';
+    for (let i = testa + 1; i < fine; i++) {
+      const riga = L[i], m = riga.match(PREZZO), q = riga.match(QTA);
+      const centesimi = m ? +(m[2].replace(/\./g, '') + m[3]) * (m[1] || m[4] ? -1 : 1) : 0;
+      if (q) { // "2 X 8,50": sta sopra l'articolo oppure sotto, a volte con il totale della riga
+        const tot = riga.slice(q[0].length).match(PREZZO), n = q[1] + (/kg/i.test(q[2] || '') ? ' kg' : ''), prima = out[out.length - 1];
+        const valore = Math.round(parseFloat(q[1].replace(',', '.')) * +(q[3] + q[4]));
+        if (tot) { if (sospeso) out.push({ n: sospeso + ' x' + n, a: +(tot[2].replace(/\./g, '') + tot[3]) }); sospeso = ''; }
+        else if (!sospeso && prima && Math.abs(prima.a - valore) <= 1 && !/ x[\d,.]+( kg)?$/.test(prima.n)) prima.n += ' x' + n;
+        else qta = n;
+        continue;
+      }
+      let nome = (m ? riga.slice(0, m.index) : riga).replace(/\b(?:\d{1,2}(?:[,.]\d{1,2})?\s?%|VI\*?)\s*$/i, '').replace(/[^\p{L}\d&'%.,/ -]/gu, ' ').replace(/\s+/g, ' ').replace(/^[^\p{L}\d]+|[^\p{L}\d%.]+$/gu, '').trim();
+      const lettere = (nome.match(/\p{L}/gu) || []).length;
+      if (!m) { sospeso = lettere >= 3 ? nome : ''; continue; }
+      if (lettere < 2) { if (!sospeso) continue; nome = sospeso; }
+      if (centesimi) out.push({ n: (nome + (qta && qta !== '1' ? ' x' + qta : '')).slice(0, 60), a: /SCONT|BUONO|ABBUONO/.test(up[i]) ? -Math.abs(centesimi) : centesimi });
+      sospeso = qta = '';
+    }
+    return out.slice(0, 150);
+  }
   function leggi(testo, oggi) {
     const L = testo.split('\n').map(s => s.trim()).filter(Boolean), up = L.map(s => s.toUpperCase().replace(/0(?=[A-Z])/g, 'O').replace(/(?<=[A-Z])0/g, 'O').replace(/(?<=[A-Z])[1|](?=[A-Z])/g, 'I'));
     const cerca = (si, no) => { for (let i = 0; i < L.length; i++) if (si.test(up[i]) && !no.test(up[i])) { const a = num(L[i]); if (a.length) return a[a.length - 1]; const b = L[i + 1] && !/IVA|RESTO|SCONT|CONTANT/.test(up[i + 1]) ? num(L[i + 1]) : []; if (b.length === 1) return b[0]; } return 0; };
@@ -18,7 +44,7 @@ const Scontrino = (() => {
     let categoria = '', marchio = '';
     for (const k of ['n', 'c', 'e', 'o']) { const w = CAT[k].find(w => parole.includes(w)); if (w) { categoria = k; marchio = w; break; } }
     const riga = (marchio && testa.find(s => s.toLowerCase().includes(marchio))) || testa.find(s => (s.match(/[a-zà-ù]/gi) || []).length >= 4 && !/DOCUMENTO|COMMERCIALE|VIA |P\.?\s?IVA|SCONTRINO/i.test(s)) || '';
-    return { totale, sicuro, data, negozio: riga.replace(/[^\p{L}\d&'. -]/gu, '').replace(/\s+/g, ' ').replace(/^[^\p{L}\d]+/u, '').trim().slice(0, 40), categoria };
+    return { totale, sicuro, data, negozio: riga.replace(/[^\p{L}\d&'. -]/gu, '').replace(/\s+/g, ' ').replace(/^[^\p{L}\d]+/u, '').trim().slice(0, 40), categoria, articoli: articoli(L, up) };
   }
   async function prepara(file) {
     const u = URL.createObjectURL(file), im = new Image();
