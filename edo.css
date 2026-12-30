@@ -30,6 +30,7 @@ button{border-radius:2px;border:1.5px solid var(--ink)}button.go{background:#b93
 #scan{display:grid;grid-template-columns:1fr 1fr;gap:8px}#scan p{display:none}#pick,#vaib{min-height:52px!important;margin:0!important;border:1.5px solid var(--ink);background:var(--soft)!important;font-size:15px;border-radius:2px!important;text-align:center;padding:4px}
 .bar{height:15px;border-radius:0;border:1.5px solid var(--ink);background:#fffaf0}.bar i{background:radial-gradient(circle at 50% 100%,#234a72 0 3px,#a9c6cb 3px 4px,#234a72 4px 6px,#a9c6cb 6px 7px,#234a72 7px) 0 0/14px 7px}.bar.hot i{background:var(--red)}
 .note{border:1.5px solid var(--ink);border-radius:2px;background:#fffaf0}
-@media(max-width:359px){.top h1{font-size:14px}.top b{font-size:14px;min-width:7em}.top button{width:34px}}
+@media(max-width:400px){nav .w{padding-inline:2px!important}nav a{min-width:0!important;padding-inline:3px!important;font-size:12.5px!important}}
+@media(max-width:359px){nav a{font-size:11.5px!important;padding-inline:1px!important}.top h1{font-size:14px}.top b{font-size:14px;min-width:7em}.top button{width:34px}}
 #barra{bottom:calc(74px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);width:min(100%,560px);border-top:3px solid var(--ink);padding-bottom:10px}#toast{bottom:calc(90px + env(safe-area-inset-bottom,0px));border-radius:2px}body.sele #toast{bottom:225px}
 }

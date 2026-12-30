@@ -104,9 +104,18 @@ chiusura:()=>wrap(TONI+grad('c5',[0,'#6b2f3a'],[.14,'#d98a5c'],[.32,'#f4dcae'],[
  ${vig('v5','236 190 404 164 404 352 212 352',`<rect x="200" y="150" width="210" height="210" fill="#f4dcae"/>${raggi(308,292,60,110,I,.75)}<rect x="200" y="150" width="210" height="210" fill="url(#t2)" opacity=".4"/>${gatta(300,326,1.16,'felice','timbro')}<path d="M330 322l12-8M338 332l15-1M286 344l-14 7" stroke="${I}" stroke-width="3"/>`)}
  ${suono('ドン',372,216,34,8,R)}
  <path d="M404 116C372 108 346 116 322 136M372 110C362 126 356 138 344 154" fill="none" stroke="#4a3228" stroke-width="5" stroke-linecap="round"/>${[[318,138,1,20],[338,120,1.1,-15,O],[344,156,1.1,10,'#e0702f'],[360,136,1.1,-30],[366,108,1.1,5,'#e0702f'],[384,132,1.2,-10,O],[386,106,1,30]].map(a=>foglia(...a)).join('')}`)};
+// Anno: le quattro stagioni in quattro vignette, con il monte sempre allo stesso posto
+S.anno=(u='calma')=>{const st=[['g1',[0,'#e9b7b0'],[.5,'#f9e6d8'],[1,W]],['g2',[0,'#4f93a8'],[.6,'#cfe3d6'],[1,W]],['g3',[0,'#b0522e'],[.6,'#efb98c'],[1,W]],['g4',[0,'#3f5872'],[.6,'#a9bcc6'],[1,'#e8ecec']]],x=[-10,96,196,296,404];
+ const extra=[seq(16,i=>`<path transform="translate(${R2(4+rnd(i)*100)} ${R2(130+rnd(i+20)*180)}) rotate(${i*47})" d="M0 0q5-6 9 0-4 5-9 0z" fill="#e58a94" stroke="${I}" stroke-width=".7"/>`)+`<path d="M-10 176q40-6 70-34M24 168q14 2 30 14" stroke="#4a3228" stroke-width="5" fill="none"/>${[[30,166],[52,150],[62,140],[46,182],[14,178],[40,156]].map(([a,b])=>`<g transform="translate(${a} ${b})" fill="#f3b3b8" stroke="${I}" stroke-width=".9">${[0,72,144,216,288].map(r=>`<circle cx="${R2(Math.sin(r/57.3)*5)}" cy="${R2(-Math.cos(r/57.3)*5)}" r="4.600"/>`).join('')}<circle r="2.200" fill="${O}"/></g>`).join('')}`,
+  `<circle cx="160" cy="186" r="19" fill="${R}" stroke="${I}" stroke-width="1.500"/>${tratti('M108 232q5-5 9 0 4-5 9 0M124 220q4-4 7 0 4-4 7 0',1.500)}`,
+  [[214,186,.8,20],[246,172,.9,-20,O],[270,200,.8,60],[222,232,.7,-40,'#e0702f'],[282,176,.7,10],[262,240,.8,0,O]].map(a=>foglia(...a)).join(''),
+  seq(26,i=>`<circle cx="${R2(298+rnd(i)*96)}" cy="${R2(130+rnd(i+30)*190)}" r="${R2(1.5+rnd(i+60)*2)}" fill="#fff" stroke="${I}" stroke-width=".5"/>`)];
+ return wrap(TONI+st.map(q=>grad(...q)).join('')+grad('m1',[0,'#254a72'],[.6,'#5d8499'],[1,'#b9c4b4'])+seig('s6','#2b5a86','#a9c6cb',11)+grad('c6',[0,'#1f456c'],[1,W]),`<rect y="-44" width="390" height="384" fill="url(#c6)"/>${raggi(195,190,120,70,'#7fa3ab',.4)}
+ ${st.map((q,i)=>vig('va'+i,`${x[i]+14} 126 ${x[i+1]+14} 126 ${x[i+1]-10} 346 ${x[i]-10} 346`,`<rect x="-20" y="110" width="440" height="240" fill="url(#${q[0]})"/><g transform="translate(-34 0)">${monte(i===3?'#ffffff':'#fbf4e2')}</g>${i===3?`<path d="M-10 262q100-16 420 0v90H-10z" fill="#eef2f2" stroke="${I}" stroke-width="1.300"/>`:`<rect x="-10" y="280" width="430" height="70" fill="url(#s6)"/><path d="M-10 280h430" stroke="${I}" stroke-width="1.500"/>`}${extra[i]}`)).join('')}
+ ${gatta(292,328,1.08,u,'timbro')}`)};
 // Stemmi (mon) delle categorie
 const M={n:'<path d="M6 15h20q-1 9-7 10h-6q-6-1-7-10zM8 14q1-7 8-7t8 7M12 28h8"/>',o:'<path d="M12 5h6v5q5 3 5 9v8H7v-8q0-6 5-9zM7 19h16M25 22h4v5h-4"/>',c:'<path d="M16 9q-5-4-12-3v18q7-1 12 3 5-4 12-3V6q-7-1-12 3zM16 9v18"/>',e:'<path d="M16 27L3 14Q16 1 29 14zM16 27L9 9.500M16 27V7M16 27l7-17.500"/>'};
-const N={spese:'<path d="M20 3l-9 11M11 14q-5 0-5 5-1 2-3 2 6 3 9-1 2-3-1-6z"/>',lista:'<path d="M4 10h16l-2 10H6zM7 10q5-12 10 0M9 13v4M12 13v4M15 13v4"/>',analisi:'<path d="M17 3a9 9 0 1 0 4 12 8 8 0 0 1-4-12z"/>',piano:'<path d="M2 17q10-12 20 0M2 12q10-12 20 0M6 8.500v5M12 6v5M18 8.500v5"/>',chiusura:'<path d="M3 6q9 2 18 0M5 11h14M8 7v14M16 7v14"/>'};
+const N={spese:'<path d="M20 3l-9 11M11 14q-5 0-5 5-1 2-3 2 6 3 9-1 2-3-1-6z"/>',lista:'<path d="M4 10h16l-2 10H6zM7 10q5-12 10 0M9 13v4M12 13v4M15 13v4"/>',analisi:'<path d="M17 3a9 9 0 1 0 4 12 8 8 0 0 1-4-12z"/>',piano:'<path d="M2 17q10-12 20 0M2 12q10-12 20 0M6 8.500v5M12 6v5M18 8.500v5"/>',anno:'<path d="M2 20L10 8q2-2 4 0l8 12zM7.500 12l2.500 1.500 2-1.500 2 1.500 2.500-1.500"/><circle cx="18" cy="5" r="2.300"/>',chiusura:'<path d="M3 6q9 2 18 0M5 11h14M8 7v14M16 7v14"/>'};
 return{S,M,N}})();
 
 if(document.documentElement.dataset.stile==='edo'){
@@ -121,7 +130,7 @@ if(document.documentElement.dataset.stile==='edo'){
  $('eid').addEventListener('input',()=>{if($('eid').value)altro.open=true});['txt','day'].forEach(i=>$(i).addEventListener('input',()=>{if($(i).value)altro.open=true}));
  // Scena, cartiglio e fascia che compare scorrendo
  const sc=el('div',{id:'scena'}),ct=el('div',{id:'cart'}),fa=el('div',{id:'fascia',hidden:true});sc.setAttribute('aria-hidden','true');ct.setAttribute('aria-hidden','true');fa.setAttribute('aria-hidden','true');H.prepend(sc);H.append(ct);document.body.append(fa);
- const TITOLI={lista:'買い物',analisi:'月見',piano:'備え',chiusura:'締め'};let ultima='';
+ const TITOLI={lista:'買い物',analisi:'月見',piano:'備え',chiusura:'締め',anno:'四季'};let ultima='';
  addEventListener('kakebo-vista',e=>{const d=e.detail,v=d.vista==='banca'?'spese':d.vista,k=v+d.umore+d.mese;
   if(k!==ultima){ultima=k;sc.innerHTML=Scene.S[v](d.umore,d.mese)}
   ct.textContent=TITOLI[v]||'';ct.hidden=!TITOLI[v];$('days').hidden=v!=='spese';H.dataset.umore=v==='spese'?d.umore:'';

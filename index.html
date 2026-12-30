@@ -41,7 +41,7 @@ nav a[aria-current]{color:var(--ink);border-color:var(--red)}
 <header><div class="w"><div class="top"><h1>Il mio kakebo</h1><button id="prev" aria-label="Mese precedente">‹</button><b id="month"></b><button id="next" aria-label="Mese successivo">›</button></div>
 <div class="hero"><div><p id="lead">Apro il quaderno…</p><div id="big">–</div><p id="sub"></p></div><div id="stamp" aria-hidden="true"></div></div>
 <div id="days" role="img" aria-label="Spese giorno per giorno"></div></div></header>
-<nav><div class="w"><a href="#spese">Spese</a><a href="#lista">Lista</a><a href="#analisi">Analisi</a><a href="#piano">Piano</a><a href="#chiusura">Chiusura</a></div></nav>
+<nav><div class="w"><a href="#spese">Spese</a><a href="#lista">Lista</a><a href="#analisi">Analisi</a><a href="#piano">Piano</a><a href="#chiusura">Chiusura</a><a href="#anno">Anno</a></div></nav>
 <style>
 main{padding-block:24px 110px}section{display:grid;gap:22px}
 .note{background:var(--soft);border-radius:8px;padding:14px 16px;display:grid;gap:10px;justify-items:start}
@@ -67,7 +67,8 @@ details{border-bottom:1px solid var(--line);padding:0 0 8px}summary{min-height:3
 select{width:100%}.imp{border-bottom:1px solid var(--line);padding:10px 0;display:grid;gap:6px}.imp .cat b{white-space:nowrap}.imp details{border:0;padding:0}
 details p{align-items:center}#list .row{flex-wrap:wrap}.azioni{flex:1 0 100%;display:flex;gap:8px;justify-content:flex-end}
 button.mini{min-height:36px;padding:4px 10px;font-size:13px;margin-left:6px}
-@media(max-width:400px){nav .w{gap:0;justify-content:space-between;padding-inline:8px}nav a{font-size:15px;padding-inline:5px}}
+@media(max-width:480px){nav .w{gap:0;justify-content:space-between;padding-inline:8px}nav a{font-size:15px;padding-inline:4px}}@media(max-width:350px){nav a{font-size:13.5px;padding-inline:2px}}
+#y1 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#y1 th,#y1 td{text-align:right;padding:4px 0 4px 8px;border-bottom:1px solid var(--line);font-weight:400}#y1 th:first-child{text-align:left;padding-left:0}#y1 thead th{color:var(--mute);font-size:14px}#y1 tfoot th,#y1 tfoot td{font-weight:700;border-bottom:0;padding-top:10px}#y1 th button{background:none;border:0;padding:0;min-width:44px;text-align:left;text-decoration:underline;text-underline-offset:3px;font-weight:700}#y1 small{display:block;color:var(--mute);font-size:13px;font-weight:400;line-height:1.2}#y1 .att{height:44px;color:var(--mute)}
 input.sel{width:24px;height:24px;min-height:24px;accent-color:var(--field);flex:none}#barra{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px));z-index:2}#barra .w{padding:0;display:grid;gap:8px}body.sele #toast{bottom:150px}#toast{z-index:3}
 .row>.sel+span{flex:1;overflow-wrap:anywhere}
 .fatto span:first-of-type{text-decoration:line-through;color:var(--mute)}h3{margin:22px 0 6px;font-size:17px}
@@ -129,6 +130,12 @@ input.sel{width:24px;height:24px;min-height:24px;accent-color:var(--field);flex:
 <div class="wide"><h2 style="margin-bottom:8px">Mesi chiusi</h2><div id="hist"></div></div>
 <div class="wide note"><h2 style="font-size:19px">Aspetto</h2><p>Classico, o Edo: illustrato come una stampa giapponese, con una gatta che reagisce al tuo budget.</p><div class="btns" role="group" aria-label="Aspetto"><button type="button" data-stile="classico">Classico</button><button type="button" data-stile="edo">Edo</button></div></div>
 <div class="wide note"><h2 style="font-size:19px">Copia di sicurezza</h2><p>I dati stanno solo su questo telefono. Salva una copia ogni settimana, per esempio su iCloud Drive.</p><div class="cat"><button type="button" id="bk" class="go">Salva una copia</button><button type="button" id="rs">Ripristina da una copia</button></div><input type="file" id="rf" accept=".json,application/json" aria-label="File della copia" hidden></div>
+</section>
+<section id="v-anno" class="split" hidden>
+<div><h2 style="margin-bottom:8px">Mese per mese</h2><div id="y1"></div></div>
+<div><div id="y2" class="note" style="margin-bottom:26px" hidden></div><h2 style="margin-bottom:14px">Dove sono andati i soldi</h2><div class="cats" id="y3"></div></div>
+<div><h2 style="margin-bottom:8px">Negozi dell’anno</h2><div id="y4"></div></div>
+<div id="y5b"><h2 style="margin-bottom:8px">Scadenze annuali</h2><div id="y5"></div></div>
 </section></main>
 <div id="barra" hidden><div class="w"><div class="cat" style="align-items:center"><b id="selt"></b><div class="btns"><button type="button" id="selall">Tutte</button><button type="button" id="selx">Fine</button></div></div><div class="two"><select id="sela" aria-label="Azione"><option value="lav">Segna come lavoro</option><option value="ric">Segna come rimborsate</option><option value="per">Segna come personali</option><option value="fis">Già nelle spese fisse</option><option value="n">Sposta in Necessità</option><option value="o">Sposta in Optional</option><option value="c">Sposta in Cultura</option><option value="e">Sposta in Extra</option><option value="del">Elimina</option></select><button type="button" class="go" id="selok">Applica</button></div></div></div>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tb"></button></div>
@@ -184,8 +191,44 @@ const mie=()=>sp.filter(conta),conta=s=>!s.rimb&&!s.fissa,valida=s=>Number.isFin
 const giorni=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5),gm=d=>d.slice(8)+'/'+d.slice(5,7);
 const pagate=m=>tutte.filter(s=>s.fissa&&!s.rimb&&s.m===m).reduce((a,s)=>a+s.a,0),fisseV=(d,m=M)=>Math.max(sumF(d),pagate(m));
 const risultato=m=>{const d=mesi[m]||{};return(d.entrate||0)-fisseV(d,m)-tutte.filter(s=>s.m===m&&conta(s)).reduce((a,s)=>a+s.a,0)};
-let umore='calma';
+let umore='calma',A=0;
+// Riepilogo di un mese. Le uscite comprendono le spese fisse; il risparmio esiste solo se ci sono le entrate.
+const mese=m=>{const d=mesi[m]||{},l=tutte.filter(s=>s.m===m&&conta(s)),f=fisseV(d,m),u=f+l.reduce((a,s)=>a+s.a,0);return{m,l,f,u,e:d.entrate||0,g:d.obiettivo||0,r:planned(d)?risultato(m):null}};
+const annata=y=>{const now=today().slice(0,7),t=Array.from({length:12},(_,i)=>mese(y+'-'+p2(i+1))),v=t.filter(x=>x.m<=now),c=t.filter(x=>x.m<now&&x.r!==null);return{now,t,v,c,u:v.reduce((a,x)=>a+x.u,0),r:c.reduce((a,x)=>a+x.r,0),g:c.reduce((a,x)=>a+x.g,0)}};
+function eroeAnno(){
+ const y=annata(A),n=y.c.length,mx=Math.max(...y.v.map(x=>x.u),1);umore=!n?'calma':y.r<0?'panico':y.r<y.g?'ansia':'felice';
+ $('month').textContent=A;$('stamp').textContent='年';$('days').setAttribute('aria-label','Uscite mese per mese');
+ $('days').innerHTML=y.t.map(x=>{const v=x.m<=y.now?x.u:0;return`<i class="${v>0?'on':''} ${x.m===y.now?'now':''}" style="height:${v>0?Math.max(8,v/mx*100):3}%"></i>`}).join('');
+ if(!base||!mesiOk)return;
+ $('lead').textContent=!n?`Uscite del ${A}`:y.r<0?`Nel ${A} sei sotto di`:`Nel ${A} hai risparmiato`;$('big').textContent=eur(n?Math.abs(y.r):y.u);
+ $('sub').textContent=n?`${n===1?'In un mese concluso':`In ${n} mesi conclusi`}.${y.g?` L’obiettivo era ${eur(y.g)}.`:''}`:y.u?'Il risparmio si vede dal primo mese concluso.':'Ancora niente da mostrare.';
+}
+function anno(){
+ if($('v-anno').hidden)return;
+ const y=annata(A),nomeM=m=>name(m).split(' ')[0],int=c=>Math.round(c/100).toLocaleString('it-IT',{useGrouping:'always'}),corrente=String(A)===y.now.slice(0,4),som=(l,k)=>l.reduce((a,x)=>a+x[k],0);
+ $('y1').innerHTML=`<table><thead><tr><th scope="col">In euro</th><th scope="col">Entrate</th><th scope="col">Uscite</th><th scope="col">Risparmio</th></tr></thead><tbody>${y.t.map(x=>{const dopo=x.m>y.now,vuoto=!x.u&&x.r===null;
+  return dopo||vuoto?`<tr><th scope="row" class="att">${nomeM(x.m)}</th><td class="mute">–</td><td class="mute">–</td><td class="mute">–</td></tr>`:`<tr><th scope="row"><button type="button" data-m="${x.m}">${nomeM(x.m)}</button>${x.m===y.now?'<small>in corso</small>':''}</th><td>${x.r===null?'–':int(x.e)}</td><td>${int(x.u)}</td><td class="${x.r<0?'bad':''}">${x.r===null?'–':x.m===y.now?`<span class="mute">${int(x.r)}</span>`:int(x.r)}</td></tr>`}).join('')}</tbody>${y.c.length?`<tfoot><tr><th scope="row">Totale</th><td>${int(som(y.c,'e'))}</td><td>${int(som(y.c,'u'))}</td><td class="${y.r<0?'bad':''}">${int(y.r)}</td></tr></tfoot>`:''}</table>`+
+  `<p class="mute" style="margin-top:8px">Le uscite comprendono le spese fisse. ${y.c.length?'Il totale conta solo i mesi conclusi con le entrate nel Piano.':'Il risparmio compare nei mesi con le entrate nel Piano.'} Tocca un mese per aprirlo.</p>`;
+ // Fine anno: risparmio fatto, più l'obiettivo attuale per i mesi che restano, compreso quello in corso.
+ const piani=y.t.filter(x=>x.m<=y.now&&x.g>0),g=piani.length?piani[piani.length-1].g:0,resta=corrente?12-+y.now.slice(5)+1:0,med=y.c.length>1?Math.round(y.r/y.c.length):null,righe=[];
+ if(resta&&g)righe.push(`<p>Se rispetti l’obiettivo di ${eur(g)} ${resta===1?'anche in questo mese':`nei ${resta} mesi che restano, questo compreso`}, a fine anno avrai messo da parte <b>${eur(y.r+g*resta)}</b>.</p>`);
+ if(resta&&med!==null)righe.push(`<p class="mute">Finora hai risparmiato in media ${eur(med)} al mese: a questo ritmo arrivi a ${eur(y.r+med*resta)}.</p>`);
+ if(!corrente&&y.c.length>1){const o=[...y.c].sort((a,b)=>b.r-a.r);righe.push(`<p>In media ${eur(med)} al mese. Il mese migliore è stato ${nomeM(o[0].m)} (${eur(o[0].r)}), il più difficile ${nomeM(o[o.length-1].m)} (${eur(o[o.length-1].r)}).</p>`)}
+ // Confronto con l'anno prima, solo sui mesi conclusi in cui ci sono uscite in entrambi gli anni.
+ const pr=annata(A-1),cop=y.t.map((x,i)=>[x,pr.t[i]]).filter(([a,b])=>a.m<y.now&&a.u>0&&b.u>0);
+ if(cop.length){const a=cop.reduce((t,c)=>t+c[0].u,0),b=cop.reduce((t,c)=>t+c[1].u,0),d=a-b;righe.push(`<p>Rispetto al ${A-1}, ${cop.length===1?'nello stesso mese':`negli stessi ${cop.length} mesi`}, hai speso ${Math.abs(d)<100?'quasi uguale':`<b class="${d>0?'bad':''}">${eur(Math.abs(d))} in ${d>0?'più':'meno'}</b>`}.</p>`)}
+ $('y2').hidden=!righe.length;$('y2').innerHTML=righe.join('');
+ const q={fisse:som(y.v,'f'),n:0,o:0,c:0,e:0},N={fisse:'Spese fisse',...K},neg={},att=y.v.filter(x=>x.u>0).length||1;
+ for(const s of y.v.flatMap(x=>x.l)){const p=Categorie.dividi(s,apprese);for(const k in K)q[k]+=p[k]||0;const k=s.neg||Banca.chiave(s.n);if(k){const x=neg[k]||={n:s.n,v:0,q:0};x.v+=s.a;x.q++}}
+ $('y3').innerHTML=y.u>0?Object.keys(q).filter(k=>q[k]>0).sort((a,b)=>q[b]-q[a]).map(k=>`<div><div class="cat"><b>${N[k]}</b><span>${eur(q[k])} (${Math.round(q[k]/y.u*100)}%)</span></div><div class="bar"><i style="width:${Math.min(100,q[k]/y.u*100)}%"></i></div>${att>1?`<p class="mute">In media ${eur(Math.round(q[k]/att))} al mese</p>`:''}</div>`).join(''):'<p class="mute">Nessuna uscita in quest’anno.</p>';
+ const nl=Object.values(neg).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,8);
+ $('y4').innerHTML=nl.length?nl.map(x=>`<div class="row"><span>${esc(x.n)}<small>${x.q===1?'1 volta':x.q+' volte'}</small></span><b>${eur(x.v)}</b></div>`).join(''):'<p class="mute">Qui vedrai i negozi dove spendi di più.</p>';
+ const sc=[...annue].sort((a,b)=>a.k-b.k);$('y5b').hidden=String(A)<y.now.slice(0,4);
+ $('y5').innerHTML=sc.length?sc.map(x=>`<div class="row"><span>${esc(x.n)}<small>${nomeM(A+'-'+p2(x.k))}</small></span><b>${eur(x.a)}</b></div>`).join('')+`<p class="mute" style="margin-top:8px">In tutto ${eur(som(sc,'a'))} l’anno.</p>`:'<p class="mute">Bollo, assicurazioni e quote si aggiungono nel Piano, in Spese annuali.</p>';
+}
 function hero(){
+ const an=!$('v-anno').hidden;$('prev').setAttribute('aria-label',an?'Anno precedente':'Mese precedente');$('next').setAttribute('aria-label',an?'Anno successivo':'Mese successivo');
+ if(an)return eroeAnno();$('days').setAttribute('aria-label','Spese giorno per giorno');
  umore='calma';
  const sp=mie(),d=doc(),f=fisseV(d),spent=sp.reduce((a,s)=>a+s.a,0),B=(d.entrate||0)-f-(d.obiettivo||0),T=today(),now=T.slice(0,7),n=last(M),by=Array(n+1).fill(0);
  sp.forEach(s=>by[+s.d.slice(8)]+=s.a);
@@ -350,7 +393,7 @@ function alimentazione(){
 $('ob').onchange=()=>run(base.regole.doc('obiettivo').set({g:$('ob').value}));
 $('c2').onchange=e=>{const k=e.target.dataset.k;if(k&&e.target.value)run(base.regole.doc('cibo').set({k:{...cibo,[k]:e.target.value}}),'Me lo ricordo')};
 // Testi brevi per l'aspetto Edo: li dice la gatta nel fumetto
-const vista=()=>['spese','lista','analisi','piano','chiusura','banca'].find(v=>!$('v-'+v).hidden)||'spese';
+const vista=()=>['spese','lista','analisi','piano','chiusura','banca','anno'].find(v=>!$('v-'+v).hidden)||'spese';
 function racconta(){if(document.documentElement.dataset.stile!=='edo')return;hero();const v=vista(),d=doc(),f=fisseV(d),speso=mie().reduce((a,s)=>a+s.a,0),B=(d.entrate||0)-f-(d.obiettivo||0),now=today().slice(0,7);let t=[$('lead').textContent,$('big').textContent,$('sub').textContent];
  if(v==='banca')t=['Porta qui i conti della','Banca','Li metto in ordine io.'];
  else if(base&&mesiOk){
@@ -362,14 +405,15 @@ function racconta(){if(document.documentElement.dataset.stile!=='edo')return;her
   else if(v==='chiusura'){const r=risultato(M);t=planned(d)?[M<now?(r<0?'Hai speso in più':'Hai risparmiato'):r<0?'Per ora sei sotto di':'Finora ti restano',eur(Math.abs(r)),r>=(d.obiettivo||0)?'Sei in linea con l’obiettivo.':`Mancano ${eur((d.obiettivo||0)-r)} all’obiettivo.`]:['Speso finora',eur(speso),'Senza piano non posso chiudere.']}}
  dispatchEvent(new CustomEvent('kakebo-vista',{detail:{vista:v,umore,mese:+M.slice(5),t}}))}
 document.querySelectorAll('button[data-stile]').forEach(b=>{const ora=document.documentElement.dataset.stile||'classico';b.setAttribute('aria-pressed',b.dataset.stile===ora);if(b.dataset.stile===ora)b.classList.add('go');b.onclick=()=>{if(b.dataset.stile===ora)return;try{localStorage.setItem('kakebo-stile',b.dataset.stile)}catch{toast('Non riesco a salvare la scelta');return}location.hash='spese';location.reload()}});
-const draw=()=>{scaduto();hero();hint();spese();cassa();rimborsi();avviso();piano();analisi();ricorre();alimentazione();listaS();futuro();prevedi();chiusura();racconta()};
+const draw=()=>{scaduto();hero();hint();spese();cassa();rimborsi();avviso();piano();analisi();ricorre();alimentazione();listaS();futuro();prevedi();chiusura();anno();racconta()};
 
 function listen(){
  un&&un();sp=[];spOk=false;if(!base)return;const m=M;
  un=base.spese.where('m','==',m).limit(1000).onSnapshot(q=>{if(m!==M)return;sp=q.docs.map(x=>({...x.data(),id:x.id})).filter(s=>Number.isFinite(s.a)&&/^\d{4}-\d\d-\d\d$/.test(s.d)&&K[s.c]);if(!q.metadata.fromCache)spOk=true;draw()},()=>warn('Non riesco a leggere le spese. Chiudi e riapri la pagina.'));
 }
 function go(m){tutteRighe=false;if(dirty.size){dirty.clear()}M=m;listen();draw()}
-$('prev').onclick=()=>go(shift(M,-1));$('next').onclick=()=>go(shift(M,1));
+const sposta=n=>{if($('v-anno').hidden)return go(shift(M,n));A+=n;hero();anno();racconta()};$('prev').onclick=()=>sposta(-1);$('next').onclick=()=>sposta(1);
+$('y1').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;go(b.dataset.m);location.hash='spese';scrollTo(0,0)};
 
 const fire=i=>$(i).dispatchEvent(new Event('input',{bubbles:true}));
 const edit=()=>{const e=!!$('eid').value;$('fst').textContent=e?'Modifica la spesa':'Annota una spesa';$('cancel').hidden=!e};
@@ -474,7 +518,7 @@ $('rf').onchange=async()=>{const f=$('rf').files[0];if(!f)return;let c=null;try{
  if((rotto||Object.keys(old).length||c.saltate)&&!confirm(`La copia contiene ${c.spese===1?'1 spesa':c.spese+' spese'}.${salto} ${rotto?'Sostituire l’archivio illeggibile?':'Sostituire i dati attuali?'}`))return;
  try{dirty.clear();archivio.replace(c.dati)}catch{toast('Ripristino non riuscito. I tuoi dati non sono cambiati.');return}
  if(!base){location.reload();return}toast('Dati ripristinati','Annulla',()=>archivio.replace(old))};
-const V=['spese','lista','analisi','piano','chiusura','banca'],route=()=>{if(location.hash==='#banca'&&!$('bdal').value)$('bdal').value=dalDi();const h=V.includes(location.hash.slice(1))?location.hash.slice(1):'spese';V.forEach(v=>$('v-'+v).hidden=v!==h);if(h!=='spese'&&sele)modo(false);racconta();document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(h==='banca'?'spese':h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+const V=['spese','lista','analisi','piano','chiusura','banca','anno'],route=()=>{if(location.hash==='#banca'&&!$('bdal').value)$('bdal').value=dalDi();const h=V.includes(location.hash.slice(1))?location.hash.slice(1):'spese';V.forEach(v=>$('v-'+v).hidden=v!==h);if(h!=='spese'&&sele)modo(false);if(h==='anno')A=+M.slice(0,4);hero();anno();racconta();document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(h==='banca'?'spese':h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
 let oggi=today();const risveglio=()=>{if(document.hidden||today()===oggi)return;const era=oggi.slice(0,7);oggi=today();if(M===era&&M!==oggi.slice(0,7)&&!dirty.size)go(oggi.slice(0,7));else draw()};
 document.addEventListener('visibilitychange',risveglio);setInterval(risveglio,60000);
 addEventListener('kakebo-nuova',()=>toast('Nuova versione pronta','Aggiorna',()=>location.reload()));
