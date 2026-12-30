@@ -28,5 +28,5 @@ const Categorie = (() => {
     if (art.length) { const cc = assegna(art, s.c, apprese); let t = 0; art.forEach((x, i) => { q[cc[i]] += x.a; t += x.a; }); q[s.c] += s.a - t; if (Object.values(q).every(v => v >= 0)) return q; }
     return { n: 0, o: 0, c: 0, e: 0, [s.c]: s.a };
   };
-  return { chiave, trova, assegna, dividi, famiglia };
+  return { pulisci, chiave, trova, assegna, dividi, famiglia };
 })();
