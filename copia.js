@@ -15,6 +15,11 @@ const Copia = (() => {
       banca: x => ({ ids: Array.isArray(x.ids) ? x.ids.filter(txt) : [], entrate: filtra(x.entrate, e => txt(e.id) && data(e.d) && num(e.a), e => campi(e, { id: txt, d: data, a: num })), fino: data(x.fino) ? x.fino : '' }),
       lista: x => ({ l: filtra(x.l, e => txt(e.n), e => ({ k: '', ...campi(e, { n: txt, k: txt, ok: v => typeof v === 'boolean' }) })) }),
       annuali: x => ({ l: filtra(x.l, e => txt(e.n) && pos(e.a) && Number.isInteger(e.k) && e.k >= 1 && e.k <= 12, e => campi(e, { n: txt, a: pos, k: num })) }),
+      ridurre: x => {
+        const o = {}; for (const v of ['f', 'a']) if (ogg(x[v]) && data(x[v].da)) o[v] = campi(x[v], { da: data, s: n => Number.isInteger(n) && n >= 0, m: pos }); else if (x[v] !== undefined) saltate++;
+        if (ogg(x.g)) { o.g = {}; for (const [d, q] of Object.entries(x.g)) { const c = data(d) && ogg(q) ? campi(q, { f: n => Number.isInteger(n) && n > 0, a: n => Number.isInteger(n) && n > 0 }) : {}; if (Object.keys(c).length) o.g[d] = c; else saltate++; } }
+        return o;
+      },
       fondo: x => campi(x, { t: pos, h: pos, d: data })
     };
     for (const [chiave, x] of Object.entries(j.dati)) {

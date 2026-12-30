@@ -3,6 +3,8 @@
 Quaderno dei conti di casa. Una pagina senza server: i dati restano nel browser di chi la usa.
 
 ## Pubblicare una modifica
+`ridurre.js` riconosce fumo e alcolici per la sezione "Voglio ridurre"; tetti e conteggi stanno in `regole/ridurre`.
+
 La vista Anno (`#anno`) somma i mesi con le stesse regole della Chiusura: le uscite comprendono le spese fisse, il risparmio conta solo i mesi conclusi con le entrate nel Piano.
 
 
