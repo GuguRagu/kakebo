@@ -52,8 +52,8 @@ fieldset input{position:absolute;inset:0;opacity:0;min-height:0;height:100%}
 fieldset label:has(:checked){background:var(--field);border-color:var(--field);color:#fff}fieldset label:has(:checked) small{color:#dfe4ff}
 fieldset label:has(:focus-visible){outline:3px solid var(--red)}
 .row{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.row>span:first-child{flex:1;overflow-wrap:anywhere}
-#artl div{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:6px;margin-top:6px}#artl input:nth-child(2){text-align:right}#artl button{padding:0}
-details{border-bottom:1px solid var(--line);padding:0 0 8px}summary{min-height:36px;display:flex;align-items:center;cursor:pointer;color:var(--mute);font-size:14px;text-decoration:underline}details p{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0}details span:first-child{overflow-wrap:anywhere}.row:has(+details){border:0}
+#artl div{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}#artl input:nth-child(2){text-align:right}#artl button{padding:0}select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--bg)}select.altra{background:var(--field);color:#fff;border-color:var(--field);font-weight:700}
+details{border-bottom:1px solid var(--line);padding:0 0 8px}summary{min-height:36px;display:flex;align-items:center;cursor:pointer;color:var(--mute);font-size:14px;text-decoration:underline}details p{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0}details span:first-child{overflow-wrap:anywhere}details small{color:var(--mute)}.row:has(+details){border:0}
 .row small{display:block;color:var(--mute);font-size:13px}.row b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .row button{padding:6px 10px;font-size:14px}
 .bar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:light-dark(#263a8f,#8fa0ff)}.bar.hot i{background:var(--red)}
@@ -69,7 +69,7 @@ details{border-bottom:1px solid var(--line);padding:0 0 8px}summary{min-height:3
 <form id="fs"><h2 id="fst">Annota una spesa</h2><input type="hidden" id="eid">
 <div id="scan"><label id="pick"><span id="pickt">Fotografa uno scontrino</span><input type="file" id="foto" accept="image/*"></label><p class="mute" style="margin-top:6px">Legge importo, data, negozio e articoli. Controlla sempre prima di salvare. La foto resta sul telefono e non viene conservata.</p></div>
 <label>Importo in euro<input id="amt" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
-<fieldset id="cats"><legend class="mute" style="padding:0 0 6px">Che spesa è?</legend>
+<fieldset id="cats"><legend class="mute" style="padding:0 0 6px">Che spesa è? Con gli articoli, ognuno può avere la sua.</legend>
 <label><input type="radio" name="c" id="c-n" value="n" checked>Necessità<small>spesa, farmacia, benzina</small></label>
 <label><input type="radio" name="c" id="c-o" value="o">Optional<small>ristoranti, shopping, svago</small></label>
 <label><input type="radio" name="c" id="c-c" value="c">Cultura<small>libri, corsi, mostre</small></label>
@@ -100,6 +100,7 @@ details{border-bottom:1px solid var(--line);padding:0 0 8px}summary{min-height:3
 </section></main>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tb"></button></div>
 <script src="ocr/scontrino.js"></script>
+<script src="ocr/categorie.js"></script>
 <script>
 // Archivio locale: tutto resta in questo browser.
 {
@@ -124,7 +125,7 @@ const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()
 const shift=(m,n)=>{const[y,k]=m.split('-').map(Number);return iso(new Date(y,k-1+n,1)).slice(0,7)};
 const name=m=>{const[y,k]=m.split('-').map(Number);return new Date(y,k-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'})};
 const last=m=>{const[y,k]=m.split('-').map(Number);return new Date(y,k,0).getDate()};
-let M=today().slice(0,7),base=null,mesi={},mesiOk=false,sp=[],spOk=false,un=null,timer,slow,undo=null;
+let apprese={},M=today().slice(0,7),base=null,mesi={},mesiOk=false,sp=[],spOk=false,un=null,timer,slow,undo=null;
 const doc=()=>mesi[M]||{},fisse=d=>Array.isArray(d.fisse)?d.fisse:[],sumF=d=>fisse(d).reduce((a,f)=>a+(f.a||0),0);
 const planned=d=>(d.entrate||0)>0;
 
@@ -159,11 +160,11 @@ function hint(){
  $('hint').hidden=!t;$('hintt').textContent=t;$('hintb').textContent=b;$('hintb').onclick=f||null;
 }
 function spese(){
- const d=doc(),T=d.tetti||{},tot=sp.reduce((a,s)=>a+s.a,0);
- $('bars').innerHTML=Object.keys(K).map(k=>{const v=sp.filter(s=>s.c===k).reduce((a,s)=>a+s.a,0),c=T[k]||0,p=c?v/c*100:tot?v/tot*100:0,hot=c&&p>=80;
+ const parti=sp.map(s=>Categorie.dividi(s,apprese)),d=doc(),T=d.tetti||{},tot=sp.reduce((a,s)=>a+s.a,0);
+ $('bars').innerHTML=Object.keys(K).map(k=>{const v=parti.reduce((a,q)=>a+q[k],0),c=T[k]||0,p=c?v/c*100:tot?v/tot*100:0,hot=c&&p>=80;
   return`<div><div class="cat"><b>${K[k]}</b><span class="${hot?'bad':''}">${eur(v)}${c?' su '+eur(c)+(v>c?', tetto superato':hot?', quasi al limite':''):tot?' ('+Math.round(p)+'%)':''}</span></div><div class="bar ${hot?'hot':''}"><i style="width:${Math.min(100,p)}%"></i></div></div>`}).join('');
  const l=[...sp].sort((a,b)=>b.d.localeCompare(a.d)||(b.t||0)-(a.t||0));$('csv').hidden=!l.length;
- $('list').innerHTML=l.length?l.map(s=>`<div class="row"><span>${esc(s.n||K[s.c])}<small>${esc(s.d.slice(8)+'/'+s.d.slice(5,7))}, ${K[s.c]||''}</small></span><b>${eur(s.a)}</b><button data-e="${esc(s.id)}">Modifica</button><button data-x="${esc(s.id)}" aria-label="Elimina">✕</button></div>${Array.isArray(s.art)&&s.art.length?`<details data-id="${esc(s.id)}" ${aperti.has(s.id)?'open':''}><summary>${s.art.length===1?'1 articolo':s.art.length+' articoli'}</summary>${s.art.map(x=>`<p><span>${esc(x.n)}</span><span>${eur(x.a)}</span></p>`).join('')}</details>`:''}`).join(''):`<p class="mute" style="padding:12px 0">${spOk?'Nessuna spesa annotata in questo mese.':'Carico le spese…'}</p>`;
+ $('list').innerHTML=l.length?l.map(s=>`<div class="row"><span>${esc(s.n||K[s.c])}<small>${esc(s.d.slice(8)+'/'+s.d.slice(5,7))}, ${etichetta(s)}</small></span><b>${eur(s.a)}</b><button data-e="${esc(s.id)}">Modifica</button><button data-x="${esc(s.id)}" aria-label="Elimina">✕</button></div>${Array.isArray(s.art)&&s.art.length?`<details data-id="${esc(s.id)}" ${aperti.has(s.id)?'open':''}><summary>${s.art.length===1?'1 articolo':s.art.length+' articoli'}</summary>${s.art.map((x,i,l)=>`<p><span>${esc(x.n)} <small>${K[Categorie.assegna(l,s.c,apprese)[i]]}</small></span><span>${eur(x.a)}</span></p>`).join('')}</details>`:''}`).join(''):`<p class="mute" style="padding:12px 0">${spOk?'Nessuna spesa annotata in questo mese.':'Carico le spese…'}</p>`;
 }
 const PF=['inc','goal','t-n','t-o','t-c','t-e'],RF=['r1','r2'],dirty=new Set;
 [...PF,...RF].forEach(i=>$(i).addEventListener('input',()=>dirty.add(i)));
@@ -181,7 +182,7 @@ function chiusura(){
  const h=Object.keys(mesi).filter(m=>mesi[m].chiuso).sort().reverse(),val=m=>mesi[m].chiuso.r||0,mx=Math.max(1,...h.map(m=>Math.abs(val(m))));
  $('hist').innerHTML=h.length?`<p style="margin-bottom:12px">Risparmio totale nei mesi chiusi: <b>${eur(h.reduce((a,m)=>a+val(m),0))}</b></p>`+h.map(m=>`<div style="margin-bottom:12px"><div class="cat"><span>${name(m)}</span><b class="${val(m)<0?'bad':''}">${eur(val(m))}</b></div><div class="bar ${val(m)<0?'hot':''}"><i style="width:${Math.abs(val(m))/mx*100}%"></i></div></div>`).join(''):'<p class="mute">Qui vedrai quanto hai risparmiato, mese dopo mese.</p>';
 }
-const aperti=new Set;
+const aperti=new Set,etichetta=s=>{const q=Categorie.dividi(s,apprese),k=Object.keys(K).filter(k=>q[k]);return k.length>1?k.map(k=>K[k]+' '+eur(q[k])).join(', '):K[k[0]||s.c]};
 const draw=()=>{hero();hint();spese();piano();chiusura()};
 
 function listen(){
@@ -196,21 +197,27 @@ const edit=()=>{const e=!!$('eid').value;$('fst').textContent=e?'Modifica la spe
 $('eid').addEventListener('input',edit);
 // Articoli dello scontrino in modifica
 const conSegno=t=>{t=t.trim().replace('−','-');const m=/^-|-$/.test(t),v=cents(t.replace(/-/g,''));return m?-v:v},testoP=c=>(c<0?'-':'')+plain(Math.abs(c));
-const righe=()=>[...$('artl').children].map(d=>({n:d.children[0].value.trim(),p:d.children[1].value,el:d}));
+const base_c=()=>document.querySelector('[name=c]:checked').value;
+const righe=()=>[...$('artl').children].map(d=>({n:d.children[0].value.trim(),p:d.children[1].value,man:d.dataset.man||'',el:d}));
 const somma=()=>{const r=righe();$('artb').hidden=!r.length;if(!r.length)return;const v=r.map(x=>conSegno(x.p)),t=v.reduce((a,b)=>a+b,0),a=cents($('amt').value);
- $('arts').textContent=Number.isNaN(t)?'Un prezzo non è valido.':t===a?`${eur(t)}: la somma torna con il totale.`:`Sommano ${eur(t)}, il totale è ${eur(a)}: controlla le righe.`;$('arts').className=t===a?'mute':'bad'};
-const riga=(x={n:'',a:0})=>{const d=document.createElement('div'),n=document.createElement('input'),p=document.createElement('input'),b=document.createElement('button');n.value=x.n;n.maxLength=60;n.setAttribute('aria-label','Articolo');p.value=x.a?testoP(x.a):'';p.inputMode=x.a<0?'text':'decimal';p.setAttribute('aria-label','Prezzo');b.type='button';b.textContent='✕';b.setAttribute('aria-label','Togli articolo');b.onclick=()=>{d.remove();somma()};d.append(n,p,b);$('artl').append(d);return n};
+ const art=r.map((x,i)=>({n:x.n,a:v[i]||0,c:x.man})),cc=Categorie.assegna(art,base_c(),apprese);r.forEach((x,i)=>{const s=x.el.children[2];s.value=cc[i];s.className=cc[i]===base_c()?'':'altra'});
+ const q=Categorie.dividi({c:base_c(),a:Number.isFinite(a)?a:0,art},apprese),div=Object.keys(K).filter(k=>q[k]).map(k=>K[k]+' '+eur(q[k])).join(', ');
+ $('arts').textContent=Number.isNaN(t)?'Un prezzo non è valido.':t===a?`La somma torna con il totale. ${div}.`:`Sommano ${eur(t)}, il totale è ${eur(a)}: controlla le righe.`;$('arts').className=t===a?'mute':'bad'};
+const riga=(x={n:'',a:0})=>{const d=document.createElement('div'),n=document.createElement('input'),p=document.createElement('input'),c=document.createElement('select'),b=document.createElement('button');n.value=x.n;n.maxLength=60;n.setAttribute('aria-label','Articolo');p.value=x.a?testoP(x.a):'';p.inputMode=x.a<0?'text':'decimal';p.setAttribute('aria-label','Prezzo');
+ c.setAttribute('aria-label','Categoria');for(const k in K)c.add(new Option(K[k],k));if(x.c)d.dataset.man=x.c;c.oninput=e=>{e.stopPropagation();d.dataset.man=c.value;d.dataset.impara='1';somma()};
+ b.type='button';b.textContent='✕';b.setAttribute('aria-label','Togli articolo');b.onclick=()=>{d.remove();somma()};d.append(n,p,c,b);$('artl').append(d);return n};
 const mostra=l=>{$('artl').replaceChildren();(Array.isArray(l)?l:[]).forEach(riga);somma()};
-$('artl').addEventListener('input',somma);$('amt').addEventListener('input',somma);$('artx').onclick=()=>mostra([]);$('arta').onclick=()=>{riga().focus();somma()};
+$('artl').addEventListener('input',somma);$('amt').addEventListener('input',somma);document.querySelectorAll('[name=c]').forEach(x=>x.addEventListener('change',()=>{righe().forEach(x=>{if(!x.el.dataset.impara)delete x.el.dataset.man});somma()}));$('artx').onclick=()=>mostra([]);$('arta').onclick=()=>{riga().focus();somma()};
 $('list').addEventListener('toggle',e=>{const i=e.target.dataset?.id;if(i)e.target.open?aperti.add(i):aperti.delete(i)},true);
 const clear=()=>{mostra([]);['eid','amt','txt','day'].forEach(i=>{$(i).value='';fire(i)})};
 $('cancel').onclick=clear;
 let busy=false;
 $('fs').onsubmit=async e=>{e.preventDefault();if(busy||!ready())return;const a=cents($('amt').value);if(!(a>0)){toast('Scrivi un importo valido, per esempio 12,50');$('amt').focus();return}
- const art=righe().filter(x=>x.n||x.p.trim()).map(x=>({n:x.n||'Articolo',a:conSegno(x.p)}));if(art.some(x=>Number.isNaN(x.a))){toast('Un articolo ha un prezzo non valido');return}
+ const art=righe().filter(x=>x.n||x.p.trim()).map(x=>({n:x.n||'Articolo',a:conSegno(x.p),c:x.el.children[2].value}));if(art.some(x=>Number.isNaN(x.a))){toast('Un articolo ha un prezzo non valido');return}
  const id=$('eid').value,d=$('day').value||today(),old=sp.find(s=>s.id===id),b={a,c:document.querySelector('[name=c]:checked').value,n:$('txt').value.trim(),d,m:d.slice(0,7),t:old?.t||Date.now()};if(art.length)b.art=art;
  busy=true;$('save').disabled=true;const ok=await run((id?base.spese.doc(id):base.spese.doc()).set(b));busy=false;$('save').disabled=false;
- if(ok){clear();toast(b.m===M?'Spesa salvata':'Salvata in '+name(b.m))}};
+ if(ok){const nuove=Object.fromEntries(righe().filter(x=>x.el.dataset.impara&&Categorie.chiave(x.n)&&!/^-|-$/.test(x.p.trim())).map(x=>[Categorie.chiave(x.n),x.el.children[2].value]));if(Object.keys(nuove).length)await run(base.regole.doc('apprese').set({k:{...apprese,...nuove}}));
+  clear();toast(b.m===M?'Spesa salvata':'Salvata in '+name(b.m))}};
 $('foto').onchange=async()=>{const f=$('foto').files[0];if(!f||busy)return;
  busy=true;$('foto').disabled=$('save').disabled=true;$('pickt').textContent='Leggo lo scontrino…';const lento=setTimeout(()=>$('pickt').textContent='Ancora un momento: la prima volta scarico il lettore…',5000);
  try{const x=await Scontrino.foto(f,today()),a=x.totale;
@@ -221,7 +228,7 @@ $('foto').onchange=async()=>{const f=$('foto').files[0];if(!f||busy)return;
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=sp.find(x=>x.id===(b.dataset.e||b.dataset.x));if(!s)return;
  if(b.dataset.e){$('eid').value=s.id;$('amt').value=plain(s.a);$('txt').value=s.n||'';$('day').value=s.d;['eid','amt','txt','day'].forEach(fire);mostra(s.art);$('c-'+s.c).click();$('fs').scrollIntoView({block:'start'});$('amt').focus({preventScroll:true})}
  else{const{id,...body}=s;if($('eid').value===id)clear();run(base.spese.doc(id).delete()).then(ok=>ok&&toast('Spesa eliminata','Annulla',()=>run(base.spese.doc(id).set(body),'Ripristinata')))}};
-$('csv').onclick=async()=>{const q=s=>'"'+String(s).replace(/"/g,'""').replace(/^[=+\-@]/,"'$&")+'"',t='Data;Categoria;Nota;Importo;Articoli\n'+[...sp].sort((a,b)=>a.d.localeCompare(b.d)).map(s=>[s.d,K[s.c],q(s.n||''),plain(s.a),q((s.art||[]).map(x=>x.n+' '+testoP(x.a)).join(' | '))].join(';')).join('\n');try{await navigator.clipboard.writeText(t);toast('Copiato: incollalo in un foglio')}catch{toast('Copia non riuscita su questo dispositivo')}};
+$('csv').onclick=async()=>{const q=s=>'"'+String(s).replace(/"/g,'""').replace(/^[=+\-@]/,"'$&")+'"',t='Data;Categoria;Nota;Importo;Articoli\n'+[...sp].sort((a,b)=>a.d.localeCompare(b.d)).flatMap(s=>{const p=Categorie.dividi(s,apprese),l=s.art||[],cc=Categorie.assegna(l,s.c,apprese),kk=Object.keys(K).filter(k=>p[k]);return kk.map(k=>[s.d,K[k],q(s.n||''),plain(p[k]),q(l.filter((_,i)=>kk.length<2||cc[i]===k).map(x=>x.n+' '+testoP(x.a)).join(' | '))].join(';'))}).join('\n');try{await navigator.clipboard.writeText(t);toast('Copiato: incollalo in un foglio')}catch{toast('Copia non riuscita su questo dispositivo')}};
 $('fp').onsubmit=async e=>{e.preventDefault();if(!ready())return;const v=PF.map(i=>cents($(i).value)),bad=v.findIndex(Number.isNaN);if(bad>=0){toast('Questo importo non è valido');$(PF[bad]).focus();return}
  if(await run(saveM({entrate:v[0],obiettivo:v[1],tetti:{n:v[2],o:v[3],c:v[4],e:v[5]}}),'Piano salvato')){PF.forEach(i=>dirty.delete(i));draw()}};
 $('ff').onsubmit=async e=>{e.preventDefault();if(!ready())return;const a=cents($('fa').value),n=$('fn').value.trim();if(!n||!(a>0)){toast('Servono una voce e un importo');return}
@@ -233,7 +240,7 @@ $('fr').onsubmit=async e=>{e.preventDefault();if(!ready())return;if(!spOk){toast
 $('bk').onclick=async()=>{const n='kakebo-'+today()+'.json',f=new File([JSON.stringify({app:'kakebo',v:1,dati:archivio.read()})],n,{type:'application/json'});
  try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}}catch(e){if(e.name!=='AbortError')toast('Copia non riuscita: riprova.')}};
 $('rs').onclick=()=>$('rf').click();
-$('rf').onchange=async()=>{const f=$('rf').files[0];if(!f)return;try{const j=JSON.parse(await f.text()),o=j.dati;if(j.app!=='kakebo'||!o||typeof o!=='object'||Array.isArray(o)||!Object.entries(o).every(([k,v])=>/^(mesi|spese)\/[\w-]+$/.test(k)&&v&&typeof v==='object'))throw 0;
+$('rf').onchange=async()=>{const f=$('rf').files[0];if(!f)return;try{const j=JSON.parse(await f.text()),o=j.dati;if(j.app!=='kakebo'||!o||typeof o!=='object'||Array.isArray(o)||!Object.entries(o).every(([k,v])=>/^(mesi|spese|regole)\/[\w-]+$/.test(k)&&v&&typeof v==='object'))throw 0;
  const old=archivio.read();if(Object.keys(old).length&&!confirm('Sostituire i dati attuali con quelli della copia?'))return;dirty.clear();archivio.replace(o);toast('Dati ripristinati','Annulla',()=>archivio.replace(old))}catch{toast('Questo file non è una copia valida del kakebo.')}finally{$('rf').value=''}};
 const V=['spese','piano','chiusura'],route=()=>{const h=V.includes(location.hash.slice(1))?location.hash.slice(1):'spese';V.forEach(v=>$('v-'+v).hidden=v!==h);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
 addEventListener('hashchange',route);route();draw();
@@ -241,7 +248,8 @@ addEventListener('hashchange',route);route();draw();
  slow=setTimeout(()=>warn('Il quaderno non risponde ancora. Se resta così, controlla la connessione.'),10000);
  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=await user?.id();
   if(!db||!id){clearTimeout(slow);$('lead').textContent='Quaderno non disponibile';warn('Questo browser non permette di salvare i dati. Esci dalla navigazione privata e riapri.');return}
-  const r='data/users/'+id+'/lists/';base={mesi:db.collection(r+'mesi'),spese:db.collection(r+'spese')};
+  const r='data/users/'+id+'/lists/';base={mesi:db.collection(r+'mesi'),spese:db.collection(r+'spese'),regole:db.collection(r+'regole')};
+  base.regole.onSnapshot(q=>{apprese=q.docs.find(x=>x.id==='apprese')?.data().k||{};draw()},()=>{});
   base.mesi.onSnapshot(q=>{mesi=Object.fromEntries(q.docs.map(x=>[x.id,x.data()]));if(!q.metadata.fromCache){mesiOk=true;clearTimeout(slow);warn('')}draw()},()=>{clearTimeout(slow);warn('Non riesco a leggere il quaderno. Chiudi e riapri la pagina.')});
   listen();draw();
  }catch{clearTimeout(slow);$('lead').textContent='Quaderno non disponibile';warn('Questo browser non permette di salvare i dati. Esci dalla navigazione privata e riapri.')}
